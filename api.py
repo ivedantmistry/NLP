@@ -6,7 +6,6 @@ import networkx as nx
 
 app = FastAPI()
 
-# Allow your website frontend to communicate with this local API
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -27,10 +26,8 @@ class TextInput(BaseModel):
 def analyze_text(data: TextInput):
     doc = nlp(data.text)
 
-    # 1. Extract raw characters
     raw_characters = [token.text for token in doc if token.ent_type_ == "PERSON"]
 
-    # 2. Simple canonical mapping
     unique_names = list(set(raw_characters))
     unique_names.sort(key=len, reverse=True)
     canonical_map = {name: name for name in unique_names}
@@ -40,14 +37,12 @@ def analyze_text(data: TextInput):
                 canonical_map[name] = canonical
                 break
 
-    # 3. Get positions
     characters = [
         (canonical_map[token.text], token.i)
         for token in doc
         if token.ent_type_ == "PERSON"
     ]
 
-    # 4. Build graph
     G = nx.Graph()
     for i in range(len(characters)):
         for j in range(i + 1, len(characters)):
@@ -59,7 +54,6 @@ def analyze_text(data: TextInput):
                 else:
                     G.add_edge(char1, char2, weight=1)
 
-    # Format output for frontend JSON
     nodes = [{"id": node} for node in G.nodes()]
     edges = [
         {"source": u, "target": v, "weight": d["weight"]}

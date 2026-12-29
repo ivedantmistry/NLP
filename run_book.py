@@ -179,7 +179,7 @@ try:
         book_text = file.read()
 
     print("Slicing text to 10,000 characters for memory-safe neural processing...")
-    book_text = book_text[:10000]
+    book_text = book_text[:100000]
 
     network = build_character_network(book_text, window_size=15)
 
